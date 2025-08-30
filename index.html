@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nimisha Jain - UX Researcher & Designer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #8FBC8F 0%, #E8F5E8 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #7BA05B 0%, #9BC49B 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="1" fill="white" opacity="0.1"/><circle cx="10" cy="90" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.assistant {
+            display: flex;
+            gap: 12px;
+        }
+
+        .message.user {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .avatar.assistant {
+            background: linear-gradient(135deg, #7BA05B 0%, #9BC49B 100%);
+        }
+
+        .avatar.user {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            line-height: 1.6;
+        }
+
+        .message.assistant .message-content {
+            background: #F0F8F0;
+            border: 1px solid #D4E8D4;
+            border-top-left-radius: 6px;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #7BA05B 0%, #6B8E5A 100%);
+            color: white;
+            border-top-right-radius: 6px;
+        }
+
+        .suggested-questions {
+            padding: 20px;
+            border-top: 1px solid #D4E8D4;
+            background: #F0F8F0;
+        }
+
+        .suggested-questions h3 {
+            font-size: 0.9rem;
+            color: #5A7A5A;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .question-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .question-chip {
+            background: white;
+            border: 1px solid #D4E8D4;
+            color: #4A6A4A;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .question-chip:hover {
+            background: #7BA05B;
+            color: white;
+            border-color: #7BA05B;
+            transform: translateY(-1px);
+        }
+
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid #D4E8D4;
+            background: white;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .input-field {
+            flex: 1;
+            border: 2px solid #D4E8D4;
+            border-radius: 20px;
+            padding: 12px 18px;
+            font-size: 0.95rem;
+            outline: none;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-field:focus {
+            border-color: #7BA05B;
+        }
+
+        .send-button {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #7BA05B 0%, #6B8E5A 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .send-button:hover {
+            transform: scale(1.05);
+        }
+
+        .send-button:active {
+            transform: scale(0.95);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+            padding: 15px 20px;
+            background: #F0F8F0;
+            border: 1px solid #D4E8D4;
+            border-radius: 18px;
+            border-top-left-radius: 6px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #8FA68F;
+            border-radius: 50%;
+            animation: typing 1.5s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .container { height: 95vh; border-radius: 15px; }
+            .header { padding: 20px 25px; }
+            .header h1 { font-size: 1.8rem; }
+            .header p { font-size: 1rem; }
+            .messages { padding: 15px; }
+            .message-content { max-width: 85%; padding: 12px 16px; }
+            .suggested-questions { padding: 15px; }
+            .input-area { padding: 15px; }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1.6rem; }
+            .message-content { max-width: 90%; }
+            .question-chips { flex-direction: column; }
+            .question-chip { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>Ask Nimisha Anything!</h1>
+                <p>UX Researcher & Designer | Digital Health Enthusiast</p>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    AI Assistant Online
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="messages" id="messages">
+                        <div class="message assistant">
+                    <div class="avatar assistant">N</div>
+                    <div class="message-content">
+                        Hi! I'm here to help you learn about Nimisha's journey from psychology research to UX design. I can share insights about her healthcare experience, research background, and why she's passionate about creating user-centered digital health solutions. What would you like to explore?
+                    </div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="avatar assistant">N</div>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+
+            <div class="suggested-questions">
+                <h3>Try asking about:</h3>
+                <div class="question-chips">
+                    <div class="question-chip" onclick="askQuestion('Why is Nimisha interested in UX research in digital health?')">Why digital health UX?</div>
+                    <div class="question-chip" onclick="askQuestion('What makes Nimisha a good fit for companies like Sun Life or Ontario Health?')">Why healthcare companies?</div>
+                    <div class="question-chip" onclick="askQuestion('Tell me about Nimisha\\'s research experience and publications')">Research experience</div>
+                    <div class="question-chip" onclick="askQuestion('What unique perspective does Nimisha bring to UX design?')">Unique perspective</div>
+                    <div class="question-chip" onclick="askQuestion('How does Nimisha\\'s psychology background help with UX?')">Psychology + UX</div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-container">
+                    <textarea class="input-field" id="messageInput" placeholder="Ask me anything about Nimisha's experience, skills, or interests..." rows="1"></textarea>
+                    <button class="send-button" onclick="sendMessage()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22,2 15,22 11,13 2,9"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Conversation state
+        let conversationContext = {
+            previousTopics: [],
+            currentTopic: null,
+            followUpQuestions: [],
+            conversationDepth: 0
+        };
+
+        // Expanded response database with multiple patterns and variations
+        const responses = {
+            // Digital Health Interest - Multiple patterns and variations
+            "why.*digital health.*ux|ux.*digital health|interested.*digital health|passion.*digital.*health|chose.*health.*tech|health.*technology": [
+                `I'm passionate about digital health UX because it combines my psychology background with my desire to improve healthcare experiences. Having worked at Sun Life handling disability cases and at Homewood Health providing mental health services, I've seen firsthand how poorly designed digital tools can create barriers for people when they're most vulnerable.
+
+My experience managing 80+ return-to-work referrals taught me that every click, form field, and user flow can either help someone access care or create frustration during already stressful times. I want to be the person who ensures digital health tools are intuitive, accessible, and genuinely helpful for both patients and providers.
+
+The combination of my research skills from psychology and my real-world healthcare experience positions me to understand not just what users say they need, but what they actually need in high-stakes health situations.`,
+                `You know what really drives me? I've been on both sides of healthcare technology—as someone trying to help people navigate complex systems at Homewood Health, and as someone managing disability referrals at Sun Life where every delay impacts someone's livelihood.
+
+There's this moment when you're on a crisis call at 2 AM, and you realize the digital tools that should be helping are actually creating more anxiety. The person calling is already struggling, and then they hit a confusing interface or broken workflow. That's when I knew I wanted to be part of designing better solutions.
+
+Digital health isn't just about making pretty interfaces—it's about understanding that your users might be in pain, scared, or cognitively overwhelmed. My psychology training gives me frameworks for designing with those constraints in mind, not as an afterthought.`
+            ],
+
+            // Company Fit - Enhanced with specific insights
+            "why.*healthcare.*compan|fit.*sun life|fit.*ontario health|fit.*equitable|good.*match.*company|why.*hire": [
+                `My healthcare experience makes me uniquely suited for companies like Sun Life, Ontario Health, or Equitable because I understand their challenges from the inside out.
+
+At Sun Life, I managed complex disability referrals and saw how digital workflows can either streamline or complicate critical processes. I know the pain points case managers face and the anxiety clients experience when navigating benefits systems.
+
+My time at Homewood Health coordinating mental health services gave me deep insight into how digital tools need to handle sensitive information while maintaining empathy and human connection. I've conducted risk assessments, managed crisis interventions, and seen how interface design can literally be a matter of well-being.
+
+Plus, my research background means I can bring evidence-based approaches to UX decisions. I don't just design based on assumptions—I understand how to gather, analyze, and apply user insights to create solutions that actually work in healthcare environments.`,
+                `What makes me different from other UX candidates is that I've actually lived the problems these companies are trying to solve. I've been the case manager frantically trying to process referrals efficiently while maintaining quality care. I've been the person on crisis calls where every second of system lag matters.
+
+At Sun Life specifically, I know their referral workflows, compliance requirements, and the pressure their teams face to meet service level agreements while providing compassionate service. When I think about UX improvements, I'm not guessing at user needs—I lived them.
+
+For companies like Ontario Health or Equitable, my combination of research rigor and operational healthcare experience means I can design solutions that work for both end users and the complex regulatory environment they operate in. I understand PIPEDA requirements, accessibility compliance, and how to balance innovation with the conservative approach healthcare requires.`
+            ],
+
+            // Research & Academic Background - Expanded
+            "research.*experience|publications|academic|study|studies|phd|masters|university": [
+                `My research foundation is solid and directly applicable to UX research. I've published peer-reviewed articles including work on personality psychology in Current Psychology, and I have experience with both quantitative and qualitative research methods.
+
+At Western University's Lifespan Study lab, I analyzed behavioral patterns in young children, conducted family interviews, and collaborated with researchers to improve data reliability—skills that translate perfectly to user research. I know how to design studies, gather meaningful insights, and present findings to stakeholders.
+
+My work at the Esses Lab involved qualitative analysis using NVivo, recruiting participants, and studying how different groups interact with systems differently. This experience is invaluable for understanding diverse user needs in healthcare settings.
+
+The combination of academic rigor and real-world application means I can design research that isn't just methodologically sound, but also actionable for product teams.`,
+                `My academic background is particularly relevant because I studied real human behavior in controlled settings—exactly what UX research requires. My published work on the Dark Tetrad and aggression might sound unrelated, but it taught me how to measure personality traits and predict behavioral patterns.
+
+In the Lifespan Study, I spent months observing how 3-6 year olds interacted with different tasks and environments. Kids don't lie in interviews like adults do—their behavior tells you everything about whether an interface works. That experience made me incredibly good at behavioral observation and pattern recognition.
+
+The Esses Lab work on intergroup relations is directly applicable to designing inclusive experiences. I studied how different demographic groups experienced and navigated the same systems differently—skills that translate perfectly to understanding diverse user needs in healthcare technology.`
+            ],
+
+            // Unique Value Proposition - Multiple angles
+            "unique.*perspective|what makes.*different|psychology.*background|competitive.*advantage|value.*bring": [
+                `My unique value comes from the intersection of psychology research, healthcare operations, and content strategy. Most UX researchers come from either academic research OR industry experience—I bring both, specifically in healthcare contexts.
+
+My psychology background gives me deep understanding of cognitive load, behavioral patterns, and how stress affects user decision-making. When someone is dealing with a health crisis or navigating insurance, their mental state is completely different from typical app usage.
+
+Having actually worked the systems I'd be designing for—managing disability cases, coordinating mental health services, handling crisis calls—I understand the operational constraints and user emotions that other designers might miss. I've been the person trying to help someone navigate a confusing digital system at 2 AM.
+
+Plus, my content writing experience means I think about microcopy and information architecture in ways that reduce cognitive burden. I know how to make complex healthcare information accessible and actionable.`,
+                `Most UX researchers learn about user empathy through workshops and personas. I learned it by talking someone through a panic attack while simultaneously trying to navigate a clunky referral system to get them help.
+
+My psychology degree isn't just theoretical—it's about understanding human behavior under stress, which is basically the default state for healthcare users. I can design not just for happy path scenarios, but for when people are scared, confused, in pain, or making decisions that feel overwhelming.
+
+And here's something unique: I've seen healthcare technology from three perspectives. As a researcher studying human behavior, as an operator trying to deliver services efficiently, and as a content strategist thinking about how to communicate complex information clearly. That trifecta is pretty rare in UX.`
+            ],
+
+            // Psychology + UX Connection - Deeper insights
+            "psychology.*ux|psychology.*help|psychology.*design|cognitive|behavior|mental.*model": [
+                `Psychology and UX are incredibly synergistic. My psych background gives me frameworks for understanding human behavior that many designers develop intuitively over years—I started with the theory.
+
+I understand cognitive biases, memory limitations, and decision-making under stress. When designing for healthcare, these aren't just nice-to-knows—they're critical. A person filing a disability claim or seeking mental health resources is operating with high cognitive load and emotional stress.
+
+My research training means I naturally approach problems with hypothesis-driven thinking, proper control groups, and statistical literacy. I can design user testing that accounts for variables other researchers might miss.
+
+And my experience with vulnerable populations—seniors with dementia, people in mental health crises—taught me how to adapt communication and interfaces for different cognitive states and abilities. This isn't just accessibility compliance; it's designing with deep empathy for human limitations and needs.`,
+                `Psychology gives me a huge advantage in UX because I understand the 'why' behind user behavior, not just the 'what.' I know about working memory limitations, so I design interfaces that don't overwhelm. I understand confirmation bias, so I test assumptions rather than just following best practices.
+
+My work with Alzheimer's patients taught me something crucial: if you can design an interface that works for someone with cognitive impairment, it works better for everyone. That's not just accessibility—it's universal design informed by actual understanding of cognitive science.
+
+The research methodology training is invaluable too. I can design studies that control for confounding variables, choose appropriate sample sizes, and interpret results with statistical literacy. That means more reliable insights and better design decisions.`
+            ],
+
+            // Skills & Tools - Comprehensive breakdown
+            "skills|technical.*skills|what.*tools|software|programs|figma|wireframe|prototype": [
+                `I bring a unique combination of research skills, healthcare domain knowledge, and growing technical capabilities.
+
+Research & Analysis: Proficient in SPSS, NVivo, and qualitative analysis. I can design studies, conduct interviews, and synthesize insights into actionable recommendations.
+
+Content & Communication: My content strategy work at PressReader involved SEO research, editorial planning, and creating user-focused messaging. I increased organic traffic by 14% through strategic content that resonated with users.
+
+Healthcare Systems: Deep operational knowledge from Sun Life and Homewood Health. I understand compliance requirements, service level agreements, and how digital tools fit into complex healthcare workflows.
+
+Current Learning: I'm in the Master's of Digital Experience and Innovation program at University of Waterloo, actively building skills in interaction design, prototyping, and user experience strategy.
+
+The combination means I can not only conduct solid research and design thoughtful experiences, but I can also communicate effectively with stakeholders and understand the business constraints that make solutions viable in healthcare settings.`,
+                `My skill set is deliberately built around understanding and solving real problems, not just using tools. 
+
+For research, I'm comfortable with everything from statistical analysis in SPSS to thematic analysis in NVivo. But more importantly, I know how to design research that actually answers business questions, not just satisfies academic curiosity.
+
+On the content side, I don't just write copy—I think strategically about information architecture and user flows. My PressReader work taught me how content and UX are inseparable, especially in healthcare where clear communication can literally save lives.
+
+I'm currently learning prototyping tools through my Master's program, but my foundation in research methodology means I approach design systematically. I prototype to test hypotheses, not just to make things look good.`
+            ],
+
+            // Specific tools and methodologies
+            "figma|sketch|wireframe|prototype|usability.*test|user.*interview|persona|journey.*map": [
+                `I'm building proficiency in standard UX tools through my Master's program, but I approach them with a research-first mindset. I prototype to test specific hypotheses about user behavior, not just to explore visual concepts.
+
+My background gives me an advantage in user research methods—I already know how to conduct structured interviews, design unbiased studies, and analyze qualitative data systematically. I've been doing behavioral observation and data collection for years, just in academic rather than commercial settings.
+
+For journey mapping and persona development, my psychology training helps me think beyond demographics to actual behavioral drivers and mental models. I create personas based on cognitive patterns and emotional states, not just user goals and pain points.
+
+What I'm most excited about is bringing evidence-based approaches to UX decisions. Too many designs are based on assumptions or best practices. I want to test everything and let data guide design decisions.`
+            ],
+
+            // Accessibility and inclusive design
+            "accessibility|inclusive.*design|disabilities|wcag|universal.*design|ada": [
+                `Accessibility isn't just compliance for me—it's personal. My experience working with seniors with Alzheimer's and dementia taught me that cognitive accessibility is just as important as physical accessibility, and often harder to address.
+
+At Homewood Health, I saw how digital barriers can prevent people from accessing mental health support when they need it most. A confusing form or unclear navigation isn't just bad UX—it's a barrier to care that can have serious consequences.
+
+My psychology background helps me understand different cognitive states and limitations. When someone is experiencing depression, anxiety, or cognitive decline, their ability to process information changes. I design with those variations in mind, which benefits all users.
+
+I'm passionate about universal design principles because I've seen how they work in practice. If you design an interface that works for someone with dementia, it's clearer and more intuitive for everyone.`
+            ],
+
+            // Projects & Impact - More specific examples
+            "projects|impact|achievements|results|outcomes|success": [
+                `My most impactful work has been at the intersection of user needs and operational efficiency:
+
+At PressReader, I authored content that increased organic traffic by 14% by deeply understanding user search intent and creating genuinely helpful resources rather than just SEO-optimized content.
+
+During my time at Homewood Health, I streamlined referral processes for mental health services, ensuring people could access appropriate care faster. Managing 80+ cases taught me how small UX improvements in internal tools can have massive impacts on both user experience and operational efficiency.
+
+My volunteer work with Alzheimer's Society and mental health chat support gave me hands-on experience designing interactions for people with cognitive challenges—skills that translate directly to accessible digital design.
+
+Even my academic work has practical applications: my research on personality and aggression helps me understand user motivations and design systems that account for different behavioral patterns and emotional states.`,
+                `Here's a specific example of impact: At Homewood Health, I noticed that referral delays were often caused by missing or unclear information in intake forms. By analyzing patterns in incomplete submissions and talking to both clients and case managers, I identified the specific fields that were causing confusion.
+
+The solution wasn't just better form design—it was understanding that people calling for mental health support are often in crisis and have limited cognitive bandwidth. Small changes like breaking long forms into steps, using plain language, and providing clear examples reduced incomplete submissions and got people help faster.
+
+At PressReader, I took a similar approach to content. Instead of just writing about features, I researched what questions users actually had and created content that answered them. That's why organic traffic increased—I was solving real problems, not just filling content gaps.`
+            ],
+
+            // Education details
+            "masters|education|university.*waterloo|western.*university|degree|school": [
+                `I'm currently pursuing a Master's of Digital Experience and Innovation at University of Waterloo, which is the perfect bridge between my psychology research background and my UX career goals.
+
+The program focuses on human-centered design, innovation methodologies, and understanding how digital experiences can solve real-world problems. It's giving me formal training in the design thinking process, prototyping tools, and interaction design principles.
+
+What I love about this program is how it emphasizes both the human and business sides of digital innovation. I'm learning not just how to design better experiences, but how to make the business case for user-centered design and measure the impact of UX improvements.
+
+Combined with my psychology degree from Western University (where I graduated on the Dean's Honour List), I have both the theoretical foundation and practical training to approach UX challenges systematically and effectively.`,
+                `The Masters program at Waterloo is incredibly practical, which I love. It's not just theory—we're working on real projects with industry partners and learning how to navigate the business constraints that make or break good design.
+
+My psychology degree from Western gave me the research foundation and critical thinking skills, but Waterloo is teaching me how to apply those skills in commercial settings. The combination of rigorous academic training and practical application is exactly what I need to transition into UX.
+
+Plus, being on the Dean's Honour List for all four years shows I can manage complex projects and maintain high standards even under pressure—skills that translate directly to managing multiple UX projects with tight deadlines.`
+            ],
+
+            // Mental Health & Healthcare Experience - Enhanced
+            "mental health|healthcare.*experience|disability|alzheimer|crisis|counseling": [
+                `My healthcare experience is extensive and gives me unique insight into digital health challenges:
+
+At Homewood Health, I managed Employee Assistance Programs, conducted risk assessments for crisis calls, and coordinated mental health referrals. This taught me how digital tools need to handle sensitive information while maintaining human connection and empathy.
+
+My disability administration work at Sun Life involves ensuring appropriate care coordination—I see daily how digital workflows can either support or hinder access to critical services.
+
+Volunteering with Alzheimer's Society taught me to design interactions for people with cognitive challenges, which makes me a better designer for all users. If you can create an interface that works for someone with dementia, it's going to be more intuitive for everyone.
+
+This experience means I understand not just user needs, but also regulatory requirements, privacy concerns, and the operational realities that digital health solutions must address.`,
+                `Mental health work taught me something crucial about UX: the stakes are real. When someone calls a crisis line, every second of confusion in the digital system matters. When a person with dementia can't figure out how to access their benefits, it impacts their daily life and independence.
+
+I've conducted risk assessments where I had to quickly determine if someone was in immediate danger while simultaneously navigating referral systems to get them help. That experience taught me how to design for high-stress, high-stakes situations where cognitive load is already maxed out.
+
+My volunteer work with Alzheimer's patients showed me how small design details—color contrast, font size, button placement—can mean the difference between independence and dependence for someone with cognitive challenges. That's not just accessibility compliance; that's designing with genuine empathy for human limitations.`
+            ]
+        };
+
+        // Follow-up questions based on topics
+        const followUpQuestions = {
+            "digital health": [
+                "Would you like to know more about my experience with healthcare systems?",
+                "Are you curious about how I'd approach UX research in a clinical setting?",
+                "Want to hear about a specific healthcare UX challenge I've encountered?"
+            ],
+            "research": [
+                "Would you like me to elaborate on my research methodology experience?",
+                "Are you interested in how I'd apply research methods to UX challenges?",
+                "Want to know more about my academic publications?"
+            ],
+            "healthcare companies": [
+                "Are you interested in my experience with regulatory compliance in healthcare?",
+                "Would you like to know how I'd approach stakeholder management in large healthcare organizations?",
+                "Want to hear about specific operational challenges I've solved?"
+            ],
+            "skills": [
+                "Are you curious about how I'm developing my technical UX skills?",
+                "Would you like to know more about my content strategy experience?",
+                "Want to hear about my approach to user testing?"
+            ],
+            "psychology": [
+                "Are you interested in how cognitive psychology applies to UX design?",
+                "Would you like to know more about my experience with vulnerable populations?",
+                "Want to hear about behavioral insights I've applied to design problems?"
+            ]
+        };
+
+        function detectTopicAndContext(userInput) {
+            const normalizedInput = normalizeText(userInput);
+            
+            // Detect question intent
+            const isWhatQuestion = /what|which|describe/.test(normalizedInput);
+            const isWhyQuestion = /why|reason|motivation/.test(normalizedInput);
+            const isHowQuestion = /how|process|approach|method/.test(normalizedInput);
+            
+            // Detect topic
+            let topic = null;
+            if (/(digital|health|healthcare|medical)/.test(normalizedInput)) topic = "digital health";
+            else if (/(research|academic|study|publication)/.test(normalizedInput)) topic = "research";
+            else if (/(company|sun life|ontario health|equitable)/.test(normalizedInput)) topic = "healthcare companies";
+            else if (/(skill|tool|technical|software)/.test(normalizedInput)) topic = "skills";
+            else if (/psychology|cognitive|behavior/.test(normalizedInput)) topic = "psychology";
+            
+            return { isWhat: isWhatQuestion, isWhy: isWhyQuestion, isHow: isHowQuestion, topic: topic };
+        }
+
+        function selectResponseVariation(responses) {
+            if (Array.isArray(responses)) {
+                // Select based on conversation depth and previous responses
+                const usedResponses = conversationContext.previousTopics.length;
+                return responses[usedResponses % responses.length];
+            }
+            return responses;
+        }
+
+        function addFollowUpQuestions(topic) {
+            if (topic && followUpQuestions[topic]) {
+                conversationContext.followUpQuestions = followUpQuestions[topic];
+                // Add follow-up question chips to UI after response
+                setTimeout(() => {
+                    showFollowUpQuestions(followUpQuestions[topic]);
+                }, 2000);
+            }
+        }
+
+        function showFollowUpQuestions(questions) {
+            const suggestedQuestions = document.querySelector('.suggested-questions');
+            const questionChips = document.querySelector('.question-chips');
+            
+            // Clear existing chips
+            questionChips.innerHTML = '';
+            
+            // Add follow-up questions
+            questions.forEach(question => {
+                const chip = document.createElement('div');
+                chip.className = 'question-chip';
+                chip.textContent = question;
+                chip.onclick = () => askQuestion(question);
+                questionChips.appendChild(chip);
+            });
+            
+            // Add some general questions too
+            const generalQuestions = [
+                "What makes you different from other UX candidates?",
+                "How do you approach user research?",
+                "Tell me about your biggest achievement"
+            ];
+            
+            generalQuestions.forEach(question => {
+                const chip = document.createElement('div');
+                chip.className = 'question-chip';
+                chip.textContent = question;
+                chip.onclick = () => askQuestion(question);
+                questionChips.appendChild(chip);
+            });
+        }
+
+        function normalizeText(text) {
+            return text.toLowerCase()
+                .replace(/[^\w\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function findResponse(userInput) {
+            const normalizedInput = normalizeText(userInput);
+            const context = detectTopicAndContext(userInput);
+            
+            // Track conversation
+            conversationContext.conversationDepth++;
+            
+            for (const [pattern, response] of Object.entries(responses)) {
+                const regex = new RegExp(pattern, 'i');
+                if (regex.test(normalizedInput)) {
+                    const selectedResponse = selectResponseVariation(response);
+                    
+                    // Update conversation context
+                    if (context.topic) {
+                        conversationContext.currentTopic = context.topic;
+                        if (!conversationContext.previousTopics.includes(context.topic)) {
+                            conversationContext.previousTopics.push(context.topic);
+                        }
+                    }
+                    
+                    return selectedResponse;
+                }
+            }
+            
+            // Enhanced fallback responses with context awareness
+            if (normalizedInput.includes('nimisha') || normalizedInput.includes('you') || normalizedInput.includes('your')) {
+                if (normalizedInput.includes('contact') || normalizedInput.includes('email') || normalizedInput.includes('reach')) {
+                    return "You can reach Nimisha at j.nimisha99@gmail.com or connect with her on LinkedIn. She's currently based in Waterloo, Ontario and actively seeking UX opportunities in the digital health space.";
+                }
+                
+                if (normalizedInput.includes('location') || normalizedInput.includes('where') || normalizedInput.includes('based')) {
+                    return "Nimisha is based in Waterloo, Ontario, Canada. She's currently working as a Disability Administrator at Sun Life Financial while completing her Master's in Digital Experience and Innovation at University of Waterloo.";
+                }
+            }
+            
+            // Context-aware fallbacks
+            if (conversationContext.previousTopics.length > 0) {
+                const lastTopic = conversationContext.previousTopics[conversationContext.previousTopics.length - 1];
+                return `That's an interesting question! Based on our conversation about ${lastTopic}, you might also want to know about how that connects to ${getRelatedTopics(lastTopic)}. Or feel free to ask about any other aspect of Nimisha
+
+        function addMessage(content, isUser = false) {
+            const messagesContainer = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+            
+            messageDiv.innerHTML = `
+                <div class="avatar ${isUser ? 'user' : 'assistant'}">${isUser ? 'Y' : 'N'}</div>
+                <div class="message-content">${content}</div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            typingIndicator.style.display = 'flex';
+            const messagesContainer = document.getElementById('messages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight + 100;
+        }
+
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            typingIndicator.style.display = 'none';
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addMessage(message, true);
+            input.value = '';
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = findResponse(message);
+                addMessage(response);
+            }, 1500 + Math.random() * 1000); // Random delay between 1.5-2.5 seconds
+        }
+
+        function askQuestion(question) {
+            document.getElementById('messageInput').value = question;
+            sendMessage();
+        }
+
+        // Handle Enter key in textarea
+        document.getElementById('messageInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        document.getElementById('messageInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+    </script>
+</body>
+</html>
